@@ -9,8 +9,8 @@
     <!-- Google Fonts: Inter & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -22,10 +22,14 @@
                     },
                     colors: {
                         cockpit: {
-                            dark: '#090d16',
-                            card: '#111827',
-                            cardHover: '#1f2937',
+                            bg: '#060911',
+                            card: '#0f1623',
+                            cardLight: '#172133',
                             border: '#1e293b',
+                            accent: '#0ea5e9',
+                            emerald: '#10b981',
+                            amber: '#f59e0b',
+                            rose: '#f43f5e'
                         }
                     }
                 }
@@ -34,599 +38,530 @@
     </script>
 
     <style>
-        /* Dokunmatik ekran optimizasyonları ve özel stiller */
+        /* Dokunmatik ekran optimizasyonları */
         * {
             -webkit-tap-highlight-color: transparent;
             user-select: none;
         }
-        
-        input, textarea {
+
+        input, select {
             user-select: text;
         }
 
         body {
+            background-color: #060911;
+            color: #f8fafc;
             font-family: 'Inter', sans-serif;
             overflow-x: hidden;
         }
 
-        /* Özel kaydırma çubuğu */
+        /* Özel Kaydırma Çubuğu */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
         }
         ::-webkit-scrollbar-track {
-            background: transparent;
+            background: #060911;
         }
         ::-webkit-scrollbar-thumb {
-            background: rgba(148, 163, 184, 0.3);
+            background: #1e293b;
             border-radius: 9999px;
         }
 
-        /* Batarya doluluk animasyonu */
-        .battery-liquid {
-            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.4s ease;
-        }
-
-        /* Tema vurgu değişkenleri */
-        :root {
-            --accent-primary: #0ea5e9; /* Normal: Sky Blue */
-            --accent-glow: rgba(14, 165, 233, 0.25);
-            --accent-text: #38bdf8;
-        }
-
-        [data-drive-mode="eco"] {
-            --accent-primary: #10b981; /* Eco: Emerald */
-            --accent-glow: rgba(16, 185, 129, 0.25);
-            --accent-text: #34d399;
-        }
-
-        [data-drive-mode="sport"] {
-            --accent-primary: #f97316; /* Sport: Orange/Red */
-            --accent-glow: rgba(249, 115, 22, 0.28);
-            --accent-text: #fb923c;
-        }
-
-        .accent-bg {
-            background-color: var(--accent-primary);
-        }
-        .accent-text {
-            color: var(--accent-text);
-        }
-        .accent-border {
-            border-color: var(--accent-primary);
-        }
-        .accent-shadow {
-            box-shadow: 0 0 25px var(--accent-glow);
-        }
-
-        /* Range Slider Dokunmatik Büyütme */
+        /* Büyük Dokunmatik Range Slider */
         input[type=range] {
             -webkit-appearance: none;
             background: transparent;
+            height: 36px;
         }
         input[type=range]::-webkit-slider-thumb {
             -webkit-appearance: none;
-            height: 28px;
-            width: 28px;
+            height: 34px;
+            width: 34px;
             border-radius: 50%;
             background: #ffffff;
-            border: 4px solid var(--accent-primary);
+            border: 5px solid #0ea5e9;
             cursor: pointer;
-            margin-top: -10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+            margin-top: -12px;
+            box-shadow: 0 0 15px rgba(14, 165, 233, 0.6);
         }
         input[type=range]::-webkit-slider-runnable-track {
             width: 100%;
-            height: 8px;
+            height: 10px;
             cursor: pointer;
-            background: rgba(148, 163, 184, 0.25);
-            border-radius: 999px;
+            background: #1e293b;
+            border-radius: 9999px;
+        }
+
+        /* Sekme Geçiş Animasyonu */
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.2s ease-out;
+        }
+        .tab-panel.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
         }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-900 dark:bg-cockpit-dark dark:text-slate-100 min-h-screen flex flex-col justify-between p-3 md:p-5 transition-colors duration-300" data-drive-mode="normal">
+<body class="min-h-screen flex flex-col justify-between bg-cockpit-bg text-slate-100 pb-24">
 
-    <!-- 1. ÜST BİLGİ ÇUBUĞU (STATUS BAR) -->
-    <header class="bg-white/90 dark:bg-cockpit-card/95 backdrop-blur-md border border-slate-200 dark:border-cockpit-border rounded-3xl px-4 py-3 md:px-6 md:py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-lg">
-        
-        <!-- Sol: Dijital Saat & Tarih -->
+    <!-- ==================== ÜST BİLGİ ÇUBUĞU (SABİT) ==================== -->
+    <header class="sticky top-0 z-30 bg-cockpit-card/95 backdrop-blur-md border-b border-cockpit-border px-4 py-3 md:px-6 flex items-center justify-between shadow-xl">
+        <!-- Sol: Saat ve Tarih -->
         <div class="flex items-center gap-4">
-            <div class="flex items-baseline gap-2">
-                <span id="clockTime" class="font-mono text-3xl md:text-4xl font-extrabold tracking-tight">14:35</span>
-                <span id="clockSeconds" class="font-mono text-sm md:text-base font-bold opacity-60">00</span>
+            <div class="flex items-baseline gap-1.5">
+                <span id="headerClock" class="font-mono text-3xl md:text-4xl font-extrabold tracking-tight text-white">15:48</span>
+                <span id="headerSeconds" class="font-mono text-sm md:text-base font-bold text-sky-400">00</span>
             </div>
-            <div class="h-8 w-[1px] bg-slate-300 dark:bg-slate-700 hidden sm:block"></div>
+            <div class="h-8 w-[1px] bg-slate-800 hidden sm:block"></div>
             <div class="hidden sm:flex flex-col">
-                <span id="dateDay" class="text-xs md:text-sm font-bold uppercase tracking-wider accent-text">ÇARŞAMBA</span>
-                <span id="dateFull" class="text-xs md:text-sm text-slate-500 dark:text-slate-400 font-medium">16 Aralık 2026</span>
+                <span id="headerDay" class="text-xs font-extrabold tracking-widest text-sky-400 uppercase">ÇARŞAMBA</span>
+                <span id="headerDate" class="text-xs font-semibold text-slate-400">16 Aralık 2026</span>
             </div>
         </div>
 
-        <!-- Orta: Sürüş Modu Seçici (Eco / Normal / Sport) -->
-        <div class="flex items-center bg-slate-200/80 dark:bg-slate-900/90 p-1.5 rounded-2xl border border-slate-300/50 dark:border-slate-800">
-            <button onclick="setDriveMode('eco')" id="btn-mode-eco" class="mode-btn px-4 py-2 rounded-xl text-xs md:text-sm font-bold tracking-wide transition-all duration-200 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-400"></span> ECO
-            </button>
-            <button onclick="setDriveMode('normal')" id="btn-mode-normal" class="mode-btn px-4 py-2 rounded-xl text-xs md:text-sm font-bold tracking-wide transition-all duration-200 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-sky-400"></span> NORMAL
-            </button>
-            <button onclick="setDriveMode('sport')" id="btn-mode-sport" class="mode-btn px-4 py-2 rounded-xl text-xs md:text-sm font-bold tracking-wide transition-all duration-200 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-orange-500"></span> SPORT
-            </button>
+        <!-- Orta: Araç Özeti Rozeti -->
+        <div class="hidden md:flex items-center gap-3 bg-cockpit-bg border border-cockpit-border px-4 py-2 rounded-2xl">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="headerVehicleLabel" class="text-sm font-bold text-slate-200">44 kWh EV • 15.8 kWh/100km</span>
         </div>
 
-        <!-- Sağ: Araç Ayarları, Tema & Tam Ekran -->
-        <div class="flex items-center gap-2 md:gap-3">
-            <!-- Araç Profili Ayarı Butonu -->
-            <button onclick="openModal('vehicleSettingsModal')" title="Araç Kapasite Ayarları" class="p-3 rounded-2xl bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition flex items-center gap-2 text-xs md:text-sm font-semibold">
-                <svg class="w-5 h-5 accent-text" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                <span class="hidden lg:inline" id="headerCarName">64 kWh EV</span>
-            </button>
-
-            <!-- Gece / Gündüz Tema Geçişi -->
-            <button onclick="toggleTheme()" id="themeToggleBtn" title="Gece / Gündüz Modu" class="p-3 rounded-2xl bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition">
-                <!-- Güneş ikonu (Dark modda görünür) -->
-                <svg id="sunIcon" class="w-5 h-5 text-amber-400 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                <!-- Ay ikonu (Light modda görünür) -->
-                <svg id="moonIcon" class="w-5 h-5 text-slate-700 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
-            </button>
-
-            <!-- Tam Ekran Butonu -->
-            <button onclick="toggleFullScreen()" title="Tam Ekran Modu" class="p-3 rounded-2xl accent-bg text-white hover:opacity-90 transition shadow-md flex items-center gap-2 font-semibold text-xs md:text-sm">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
-                <span class="hidden md:inline">Tam Ekran</span>
+        <!-- Sağ: Tam Ekran Butonu -->
+        <div class="flex items-center gap-2.5">
+            <button onclick="toggleFullScreen()" id="btnFullscreen" class="px-4 py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-slate-950 font-extrabold text-sm md:text-base flex items-center gap-2 transition shadow-lg shadow-sky-500/20">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+                </svg>
+                <span>Tam Ekran</span>
             </button>
         </div>
     </header>
 
-    <!-- ANA İÇERİK IZGARASI (SOL: TELEMETRİ & BATARYA | SAĞ: KISAYOLLAR) -->
-    <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 my-4 flex-grow">
-        
-        <!-- SOL PANEL (5 Sütun): Canlı Hız, Batarya Durumu ve Yolculuk Sayacı -->
-        <section class="lg:col-span-5 flex flex-col gap-4">
-            
-            <!-- Üst Kart: Canlı Hız Göstergesi & GPS / Simülasyon -->
-            <div class="bg-white dark:bg-cockpit-card border border-slate-200 dark:border-cockpit-border rounded-3xl p-5 shadow-lg relative overflow-hidden flex flex-col justify-between">
-                <div class="flex items-center justify-between mb-2">
-                    <div class="flex items-center gap-2">
-                        <span id="gpsStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
-                        <span id="gpsStatusText" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">GPS Bekleniyor</span>
+    <!-- ==================== ANA İÇERİK ALANI (4 SEKME) ==================== -->
+    <main class="flex-grow p-3 md:p-6 max-w-7xl w-full mx-auto flex flex-col">
+
+        <!-- ================================================================
+             SEKME 1: KOKPİT (ANA EKRAN)
+             ================================================================ -->
+        <section id="tab-kokpit" class="tab-panel active flex-col gap-4 flex-grow">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-grow">
+                
+                <!-- Sol Sütun: Canlı GPS Hız Göstergesi -->
+                <div class="lg:col-span-5 bg-cockpit-card border border-cockpit-border rounded-3xl p-6 flex flex-col justify-between shadow-xl">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span id="gpsDot" class="w-3 h-3 rounded-full bg-amber-500 animate-pulse"></span>
+                            <span id="gpsStatus" class="text-xs md:text-sm font-bold uppercase tracking-wider text-slate-400">GPS Hazır</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="startRealGPS()" id="btnRealGps" class="px-3.5 py-2 rounded-xl bg-cockpit-cardLight hover:bg-slate-700 text-xs font-extrabold text-white border border-slate-700 active:scale-95 transition">
+                                Uydu GPS
+                            </button>
+                            <button onclick="toggleSimulation()" id="btnSimMode" class="px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-xs font-extrabold text-sky-400 border border-sky-500/30 active:scale-95 transition">
+                                Demo Sürüş
+                            </button>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <button onclick="requestGPS()" id="btnGpsEnable" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition">
-                            GPS Bağla
-                        </button>
-                        <button onclick="toggleSpeedSim()" id="btnSimToggle" class="px-3 py-1.5 rounded-xl text-xs font-bold border accent-border accent-text hover:opacity-80 transition">
-                            Demo Sürüş
-                        </button>
+
+                    <!-- Büyük Dijital Hız Rakamı -->
+                    <div class="my-6 text-center">
+                        <div id="speedValue" class="font-mono text-8xl md:text-9xl font-extrabold tracking-tighter text-white leading-none">0</div>
+                        <div class="text-base md:text-lg font-extrabold tracking-widest text-slate-400 mt-2">KM / SAAT</div>
+                    </div>
+
+                    <!-- Alt Durum Şeridi -->
+                    <div class="grid grid-cols-2 gap-3 bg-cockpit-bg p-3.5 rounded-2xl border border-cockpit-border text-center">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400 block">MAKS. HIZ</span>
+                            <span id="maxSpeedValue" class="font-mono text-xl font-extrabold text-white">0 km/s</span>
+                        </div>
+                        <div class="border-l border-slate-800">
+                            <span class="text-xs font-bold text-slate-400 block">ANLIK GÜÇ</span>
+                            <span id="instantPowerValue" class="font-mono text-xl font-extrabold text-emerald-400">0 kW</span>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Dijital Hız Kadranı -->
-                <div class="flex items-center justify-around my-2">
-                    <div class="text-center">
-                        <div class="flex items-baseline justify-center">
-                            <span id="speedDisplay" class="font-mono text-7xl md:text-8xl font-extrabold tracking-tighter leading-none">0</span>
+                <!-- Sağ Sütun: Batarya Yüzdesi, Menzil ve Hızlı Kısayollar -->
+                <div class="lg:col-span-7 flex flex-col gap-4">
+                    
+                    <!-- Batarya ve Kalan Menzil Kartı -->
+                    <div class="bg-cockpit-card border border-cockpit-border rounded-3xl p-6 shadow-xl flex flex-col justify-between">
+                        <div class="flex items-start justify-between gap-4">
+                            <div>
+                                <span class="text-xs md:text-sm font-extrabold uppercase tracking-wider text-slate-400">Tahmini Kalan Menzil</span>
+                                <div class="flex items-baseline gap-2.5 mt-1">
+                                    <span id="kokpitRange" class="font-mono text-5xl md:text-6xl font-extrabold text-emerald-400">223</span>
+                                    <span class="text-xl font-bold text-slate-400">km</span>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span id="kokpitBatteryPct" class="font-mono text-4xl md:text-5xl font-extrabold text-white">80%</span>
+                                <span id="kokpitBatteryKwh" class="block text-sm font-bold text-slate-400 mt-1">35.2 / 44 kWh</span>
+                            </div>
                         </div>
-                        <span class="text-sm font-bold tracking-widest uppercase text-slate-400 mt-1 block">KM / SAAT</span>
+
+                        <!-- Görsel Batarya Çubuğu -->
+                        <div class="w-full h-12 bg-cockpit-bg rounded-2xl p-1.5 border border-slate-800 my-4 relative overflow-hidden">
+                            <div id="kokpitBatteryBar" class="h-full rounded-xl bg-gradient-to-r from-emerald-500 to-sky-400 transition-all duration-300 flex items-center justify-end pr-3" style="width: 80%;">
+                                <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+                            </div>
+                        </div>
+
+                        <!-- Etkileşimli Dokunmatik Kaydırıcı -->
+                        <div class="flex items-center gap-3">
+                            <button onclick="changeBatteryBy(-5)" class="w-14 h-12 rounded-2xl bg-cockpit-cardLight hover:bg-slate-700 font-mono text-lg font-extrabold text-white active:scale-95 transition">-5%</button>
+                            <input type="range" id="kokpitBatterySlider" min="1" max="100" value="80" oninput="setGlobalBattery(this.value)" class="flex-grow">
+                            <button onclick="changeBatteryBy(5)" class="w-14 h-12 rounded-2xl bg-cockpit-cardLight hover:bg-slate-700 font-mono text-lg font-extrabold text-white active:scale-95 transition">+5%</button>
+                        </div>
                     </div>
 
-                    <!-- Anlık Güç / Rejenerasyon Göstergesi -->
-                    <div class="flex flex-col items-end justify-center border-l border-slate-200 dark:border-slate-800 pl-5">
-                        <span class="text-xs font-semibold text-slate-400 uppercase">Anlık Güç</span>
-                        <div class="font-mono text-2xl md:text-3xl font-bold mt-0.5" id="powerKwDisplay">0 <span class="text-sm font-normal">kW</span></div>
-                        <div class="w-28 h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-2 overflow-hidden flex">
-                            <div class="w-1/2 flex justify-end border-r border-slate-400/40">
-                                <div id="regenBar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
+                    <!-- Hızlı Erişim Kısayol Butonları (2x2 Büyük Dokunmatik Izgara) -->
+                    <div class="grid grid-cols-2 gap-3 flex-grow">
+                        <a href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" class="bg-cockpit-card hover:bg-cockpit-cardLight border border-cockpit-border rounded-3xl p-4 flex items-center gap-4 transition active:scale-95 shadow-lg">
+                            <div class="w-14 h-14 rounded-2xl bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
                             </div>
-                            <div class="w-1/2 flex justify-start">
-                                <div id="powerBar" class="h-full accent-bg transition-all duration-300" style="width: 0%"></div>
+                            <div>
+                                <div class="font-extrabold text-base md:text-lg text-white">Google Haritalar</div>
+                                <div class="text-xs font-semibold text-slate-400">Navigasyonu Aç</div>
                             </div>
-                        </div>
-                        <div class="flex justify-between w-28 text-[10px] font-bold text-slate-400 mt-1">
-                            <span>ŞARJ (REGEN)</span>
-                            <span>GÜÇ</span>
-                        </div>
+                        </a>
+
+                        <a href="https://www.google.com/maps/search/elektrikli+ara%C3%A7+%C5%9Farj+istasyonu/" target="_blank" rel="noopener noreferrer" class="bg-cockpit-card hover:bg-cockpit-cardLight border border-cockpit-border rounded-3xl p-4 flex items-center gap-4 transition active:scale-95 shadow-lg">
+                            <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            </div>
+                            <div>
+                                <div class="font-extrabold text-base md:text-lg text-white">Şarj İstasyonları</div>
+                                <div class="text-xs font-semibold text-emerald-400">Yakındakileri Ara</div>
+                            </div>
+                        </a>
+
+                        <a href="https://music.youtube.com" target="_blank" rel="noopener noreferrer" class="bg-cockpit-card hover:bg-cockpit-cardLight border border-cockpit-border rounded-3xl p-4 flex items-center gap-4 transition active:scale-95 shadow-lg">
+                            <div class="w-14 h-14 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path></svg>
+                            </div>
+                            <div>
+                                <div class="font-extrabold text-base md:text-lg text-white">YouTube Music</div>
+                                <div class="text-xs font-semibold text-slate-400">Müzik & Çalma Listesi</div>
+                            </div>
+                        </a>
+
+                        <a href="https://www.mgm.gov.tr/tahmin/il-ve-ilceler.aspx" target="_blank" rel="noopener noreferrer" class="bg-cockpit-card hover:bg-cockpit-cardLight border border-cockpit-border rounded-3xl p-4 flex items-center gap-4 transition active:scale-95 shadow-lg">
+                            <div class="w-14 h-14 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
+                            </div>
+                            <div>
+                                <div class="font-extrabold text-base md:text-lg text-white">Hava Durumu</div>
+                                <div class="text-xs font-semibold text-slate-400">Yol & Sıcaklık Durumu</div>
+                            </div>
+                        </a>
                     </div>
                 </div>
             </div>
+        </section>
 
-            <!-- Orta Kart: Etkileşimli Batarya Durumu & Menzil -->
-            <div class="bg-white dark:bg-cockpit-card border border-slate-200 dark:border-cockpit-border rounded-3xl p-5 shadow-lg flex-grow flex flex-col justify-between">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">Batarya & Tahmini Menzil</h2>
-                        <div class="flex items-baseline gap-3 mt-1">
-                            <span id="rangeDisplay" class="font-mono text-4xl md:text-5xl font-extrabold accent-text">342</span>
-                            <span class="text-lg font-bold text-slate-400">km menzil</span>
+        <!-- ================================================================
+             SEKME 2: BATARYA & ŞARJ SÜRESİ HESAPLAYICI
+             ================================================================ -->
+        <section id="tab-sarj" class="tab-panel flex-col gap-5 flex-grow">
+            <div class="bg-cockpit-card border border-cockpit-border rounded-3xl p-6 shadow-xl">
+                <h2 class="text-xl md:text-2xl font-extrabold text-white mb-1">Şarj Süresi ve Maliyet Hesaplayıcı</h2>
+                <p class="text-sm text-slate-400 mb-6">Mevcut ve hedef doluluk oranını seçerek AC/DC istasyon sürelerini karşılaştırın.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Mevcut Şarj Yüzdesi -->
+                    <div class="bg-cockpit-bg border border-cockpit-border rounded-2xl p-5">
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-sm font-extrabold text-slate-300 uppercase">Mevcut Şarj Yüzdesi</span>
+                            <span id="calcCurrentPctLabel" class="font-mono text-3xl font-extrabold text-sky-400">25%</span>
                         </div>
+                        <input type="range" id="calcStartSlider" min="0" max="99" value="25" oninput="updateChargePlanner()" class="w-full">
+                    </div>
+
+                    <!-- Hedef Şarj Yüzdesi -->
+                    <div class="bg-cockpit-bg border border-cockpit-border rounded-2xl p-5">
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-sm font-extrabold text-slate-300 uppercase">Hedef Şarj Yüzdesi</span>
+                            <span id="calcTargetPctLabel" class="font-mono text-3xl font-extrabold text-emerald-400">80%</span>
+                        </div>
+                        <input type="range" id="calcTargetSlider" min="5" max="100" value="80" oninput="updateChargePlanner()" class="w-full mb-3">
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="setTargetCharge(80)" class="py-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-400 font-extrabold text-sm transition active:scale-95">
+                                %80 (Hızlı & İdeal)
+                            </button>
+                            <button onclick="setTargetCharge(100)" class="py-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-400 font-extrabold text-sm transition active:scale-95">
+                                %100 (Uzun Yol)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Eklenecek Enerji Özeti -->
+                <div class="mt-6 bg-cockpit-cardLight/60 border border-slate-700 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase text-slate-400 block">Bataryaya Eklenecek Enerji</span>
+                        <span id="plannerNeededKwh" class="font-mono text-2xl md:text-3xl font-extrabold text-white">24.2 kWh</span>
                     </div>
                     <div class="text-right">
-                        <span id="batteryPercentText" class="font-mono text-3xl md:text-4xl font-extrabold">76%</span>
-                        <span id="batteryKwhLeft" class="block text-xs font-semibold text-slate-400 mt-0.5">48.6 / 64 kWh</span>
-                    </div>
-                </div>
-
-                <!-- Büyük Görsel Batarya Barı -->
-                <div class="my-4">
-                    <div class="w-full h-12 bg-slate-200 dark:bg-slate-900 rounded-2xl p-1.5 border border-slate-300 dark:border-slate-700 relative overflow-hidden">
-                        <div id="batteryFillBar" class="battery-liquid h-full rounded-xl accent-bg flex items-center justify-end pr-3" style="width: 76%;">
-                            <svg class="w-5 h-5 text-white animate-pulse" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"></path></svg>
-                        </div>
-                        <!-- %80 Hedef Çizgisi -->
-                        <div class="absolute top-0 bottom-0 left-[80%] w-0.5 bg-white/60 dark:bg-white/40 z-10" title="%80 İdeal Şarj Sınırı"></div>
-                    </div>
-                    
-                    <!-- Dokunmatik Yüzde Ayar Kontrolleri -->
-                    <div class="flex items-center gap-3 mt-3">
-                        <button onclick="adjustBattery(-1)" class="w-12 h-11 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 font-mono text-xl font-bold flex items-center justify-center active:scale-95 transition">-</button>
-                        <input type="range" id="batterySlider" min="1" max="100" value="76" oninput="setBatteryPercent(this.value)" class="flex-grow">
-                        <button onclick="adjustBattery(1)" class="w-12 h-11 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 font-mono text-xl font-bold flex items-center justify-center active:scale-95 transition">+</button>
-                    </div>
-                </div>
-
-                <!-- %80 Hedef Şarj Süresi Tahmini -->
-                <div class="bg-slate-100 dark:bg-slate-900/80 rounded-2xl p-3 flex items-center justify-between text-xs md:text-sm border border-slate-200/70 dark:border-slate-800">
-                    <span class="font-semibold text-slate-500 dark:text-slate-400">%80 Şarja Ulaşma Süresi:</span>
-                    <div class="flex items-center gap-3 font-mono font-bold">
-                        <span class="text-emerald-500" id="dcChargeEst">DC (100kW): ~3 dk</span>
-                        <span class="text-slate-400">|</span>
-                        <span class="text-sky-400" id="acChargeEst">AC (11kW): ~14 dk</span>
+                        <span class="text-xs font-bold uppercase text-slate-400 block">Kazanılacak Tahmini Menzil</span>
+                        <span id="plannerAddedRange" class="font-mono text-2xl md:text-3xl font-extrabold text-emerald-400">+153 km</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Alt Kart: Yolculuk Sayacı (Trip A / Trip B) -->
-            <div class="bg-white dark:bg-cockpit-card border border-slate-200 dark:border-cockpit-border rounded-3xl p-4 shadow-lg">
-                <div class="flex items-center justify-between mb-3">
-                    <div class="flex items-center gap-2">
-                        <button onclick="switchTripTab('A')" id="tabTripA" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold accent-bg text-white transition">YOLCULUK A</button>
-                        <button onclick="switchTripTab('B')" id="tabTripB" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 transition">YOLCULUK B</button>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <button onclick="toggleTripTimer()" id="btnTripStartPause" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-500 hover:bg-emerald-500/30 transition">
-                            Başlat
-                        </button>
-                        <button onclick="resetCurrentTrip()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-500/15 text-rose-500 hover:bg-rose-500/25 transition">
-                            Sıfırla
-                        </button>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 gap-2 text-center bg-slate-100 dark:bg-slate-900/70 p-3 rounded-2xl">
-                    <div>
-                        <span class="text-[11px] font-bold text-slate-400 uppercase block">Mesafe</span>
-                        <span id="tripDistance" class="font-mono text-lg md:text-xl font-extrabold">0.0 <small class="text-xs font-normal">km</small></span>
-                    </div>
-                    <div class="border-x border-slate-200 dark:border-slate-800">
-                        <span class="text-[11px] font-bold text-slate-400 uppercase block">Süre</span>
-                        <span id="tripDuration" class="font-mono text-lg md:text-xl font-extrabold">00:00</span>
-                    </div>
-                    <div>
-                        <span class="text-[11px] font-bold text-slate-400 uppercase block">Ort. Tüketim</span>
-                        <span id="tripConsumption" class="font-mono text-lg md:text-xl font-extrabold accent-text">15.8 <small class="text-xs font-normal">kWh</small></span>
-                    </div>
-                </div>
+            <!-- AC ve DC İstasyon Güçlerine Göre Süre & Maliyet Kartları -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4" id="chargerComparisonGrid">
+                <!-- JavaScript ile dinamik oluşturulacak (11kW, 22kW, 50kW, 100kW, 150kW) -->
             </div>
-
         </section>
 
-        <!-- SAĞ PANEL (7 Sütun): Hızlı Erişim Kısayolları & Şarj Noktaları -->
-        <section class="lg:col-span-7 flex flex-col gap-4">
-            
-            <!-- Ana Multimedya & Navigasyon Kısayol Kartları -->
-            <div class="bg-white dark:bg-cockpit-card border border-slate-200 dark:border-cockpit-border rounded-3xl p-5 shadow-lg flex-grow flex flex-col">
-                <div class="flex items-center justify-between mb-4">
+        <!-- ================================================================
+             SEKME 3: MALİYET & ŞARJ KAYIT DEFTERİ
+             ================================================================ -->
+        <section id="tab-kayit" class="tab-panel flex-col gap-5 flex-grow">
+            <!-- Özet İstatistik Kartları -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-cockpit-card border border-cockpit-border rounded-3xl p-5 shadow-lg">
+                    <span class="text-xs font-extrabold uppercase text-slate-400 block">Toplam Harcanan Tutar</span>
+                    <span id="summaryTotalCost" class="font-mono text-3xl md:text-4xl font-extrabold text-emerald-400 mt-1 block">0.00 ₺</span>
+                </div>
+                <div class="bg-cockpit-card border border-cockpit-border rounded-3xl p-5 shadow-lg">
+                    <span class="text-xs font-extrabold uppercase text-slate-400 block">Toplam Yüklenen Enerji</span>
+                    <span id="summaryTotalKwh" class="font-mono text-3xl md:text-4xl font-extrabold text-sky-400 mt-1 block">0.0 kWh</span>
+                </div>
+                <div class="bg-cockpit-card border border-cockpit-border rounded-3xl p-5 shadow-lg">
+                    <span class="text-xs font-extrabold uppercase text-slate-400 block">Ortalama Birim Maliyet</span>
+                    <span id="summaryAvgUnit" class="font-mono text-3xl md:text-4xl font-extrabold text-white mt-1 block">0.00 ₺/kWh</span>
+                </div>
+            </div>
+
+            <!-- Yeni Şarj İşlemi Ekleme Formu -->
+            <div class="bg-cockpit-card border border-cockpit-border rounded-3xl p-6 shadow-xl">
+                <h3 class="text-lg font-extrabold text-white mb-4">Yeni Şarj İşlemi Kaydet</h3>
+                <form onsubmit="addChargeRecord(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
                     <div>
-                        <h2 class="text-base md:text-lg font-extrabold tracking-tight">Hızlı Erişim & Multimedya</h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Tek dokunuşla araç içi uygulamaları yeni sekmede açın</p>
+                        <label class="block text-xs font-bold uppercase text-slate-400 mb-2">Tarih</label>
+                        <input type="date" id="recDate" required class="w-full bg-cockpit-bg border border-slate-700 rounded-2xl px-4 py-3.5 text-base font-bold text-white focus:outline-none focus:border-sky-500">
                     </div>
-                    <button onclick="openModal('addShortcutModal')" class="px-4 py-2.5 rounded-2xl accent-bg text-white text-xs md:text-sm font-bold flex items-center gap-2 hover:opacity-90 active:scale-95 transition shadow-md">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
-                        <span>Kısayol Ekle</span>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-400 mb-2">İstasyon Türü</label>
+                        <select id="recType" onchange="autofillPriceByType()" class="w-full bg-cockpit-bg border border-slate-700 rounded-2xl px-4 py-3.5 text-base font-bold text-white focus:outline-none focus:border-sky-500">
+                            <option value="Ev Prizi / Wallbox">Ev Prizi / Wallbox</option>
+                            <option value="AC İstasyon (11-22 kW)">AC İstasyon (11-22 kW)</option>
+                            <option value="DC Hızlı Şarj (50+ kW)">DC Hızlı Şarj (50+ kW)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-400 mb-2">Yüklenen (kWh)</label>
+                        <input type="number" id="recKwh" step="0.1" min="0.5" required placeholder="Örn: 32.5" oninput="calculateRecordCostPreview()" class="w-full bg-cockpit-bg border border-slate-700 rounded-2xl px-4 py-3.5 font-mono text-base font-bold text-white focus:outline-none focus:border-sky-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-400 mb-2">Ödenen Tutar (TL)</label>
+                        <input type="number" id="recCost" step="0.01" min="0" required placeholder="Örn: 285.00" class="w-full bg-cockpit-bg border border-slate-700 rounded-2xl px-4 py-3.5 font-mono text-base font-bold text-white focus:outline-none focus:border-sky-500">
+                    </div>
+                    <button type="submit" class="w-full py-3.5 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-base transition active:scale-95 shadow-lg shadow-emerald-500/20">
+                        + Kaydı Ekle
                     </button>
-                </div>
-
-                <!-- Sabit Öne Çıkan 4 Büyük Araç Kartı -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-                    <!-- Yakındaki Şarj İstasyonları -->
-                    <a href="https://www.google.com/maps/search/EV+charging+station/" target="_blank" rel="noopener noreferrer" class="group bg-gradient-to-br from-emerald-500/20 to-teal-600/10 hover:from-emerald-500/30 hover:to-teal-600/20 border border-emerald-500/30 rounded-2xl p-4 flex flex-col items-center justify-center text-center transition active:scale-95 min-h-[115px]">
-                        <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center mb-2.5 shadow-lg group-hover:scale-110 transition">
-                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                        </div>
-                        <span class="font-bold text-sm leading-tight">Şarj İstasyonları</span>
-                        <span class="text-[11px] text-emerald-500 font-semibold mt-0.5">Yakındakileri Bul</span>
-                    </a>
-
-                    <!-- Navigasyon / Harita -->
-                    <a href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" class="group bg-gradient-to-br from-sky-500/20 to-blue-600/10 hover:from-sky-500/30 hover:to-blue-600/20 border border-sky-500/30 rounded-2xl p-4 flex flex-col items-center justify-center text-center transition active:scale-95 min-h-[115px]">
-                        <div class="w-12 h-12 rounded-2xl bg-sky-500 text-white flex items-center justify-center mb-2.5 shadow-lg group-hover:scale-110 transition">
-                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
-                        </div>
-                        <span class="font-bold text-sm leading-tight">Navigasyon</span>
-                        <span class="text-[11px] text-sky-400 font-semibold mt-0.5">Google Haritalar</span>
-                    </a>
-
-                    <!-- Müzik / Spotify Web -->
-                    <a href="https://open.spotify.com" target="_blank" rel="noopener noreferrer" class="group bg-gradient-to-br from-green-500/20 to-lime-600/10 hover:from-green-500/30 hover:to-lime-600/20 border border-green-500/30 rounded-2xl p-4 flex flex-col items-center justify-center text-center transition active:scale-95 min-h-[115px]">
-                        <div class="w-12 h-12 rounded-2xl bg-green-600 text-white flex items-center justify-center mb-2.5 shadow-lg group-hover:scale-110 transition">
-                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path></svg>
-                        </div>
-                        <span class="font-bold text-sm leading-tight">Müzik & Radyo</span>
-                        <span class="text-[11px] text-green-500 font-semibold mt-0.5">Spotify Web</span>
-                    </a>
-
-                    <!-- Hava Durumu -->
-                    <a href="https://www.mgm.gov.tr/tahmin/il-ve-ilceler.aspx" target="_blank" rel="noopener noreferrer" class="group bg-gradient-to-br from-amber-500/20 to-orange-600/10 hover:from-amber-500/30 hover:to-orange-600/20 border border-amber-500/30 rounded-2xl p-4 flex flex-col items-center justify-center text-center transition active:scale-95 min-h-[115px]">
-                        <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center mb-2.5 shadow-lg group-hover:scale-110 transition">
-                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
-                        </div>
-                        <span class="font-bold text-sm leading-tight">Hava Durumu</span>
-                        <span class="text-[11px] text-amber-500 font-semibold mt-0.5">Yol & Tahmin</span>
-                    </a>
-                </div>
-
-                <!-- Özelleştirilebilir Kısayollar Başlığı -->
-                <div class="flex items-center justify-between border-t border-slate-200 dark:border-slate-800 pt-3 mb-2">
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Özel Kısayollarım</span>
-                    <span class="text-[11px] text-slate-400" id="customShortcutCount">4 kısayol kayıtlı</span>
-                </div>
-
-                <!-- Özelleştirilebilir Kısayol Izgarası -->
-                <div id="customShortcutsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 flex-grow content-start">
-                    <!-- JavaScript ile dinamik doldurulacak -->
-                </div>
+                </form>
             </div>
 
+            <!-- Kayıt Geçmişi Listesi -->
+            <div class="bg-cockpit-card border border-cockpit-border rounded-3xl p-6 shadow-xl flex-grow">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-extrabold text-white">Şarj Geçmişi</h3>
+                    <span id="recordCountBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-cockpit-bg border border-slate-700 text-slate-400">0 Kayıt</span>
+                </div>
+                <div id="chargeHistoryList" class="space-y-3 max-h-[360px] overflow-y-auto pr-1">
+                    <!-- JavaScript ile doldurulacak -->
+                </div>
+            </div>
         </section>
+
+        <!-- ================================================================
+             SEKME 4: AYARLAR & ARAÇ PROFİLİ
+             ================================================================ -->
+        <section id="tab-ayarlar" class="tab-panel flex-col gap-5 flex-grow">
+            <div class="bg-cockpit-card border border-cockpit-border rounded-3xl p-6 shadow-xl max-w-3xl w-full mx-auto">
+                <h2 class="text-xl md:text-2xl font-extrabold text-white mb-1">Araç ve Tarife Ayarları</h2>
+                <p class="text-sm text-slate-400 mb-6">Tüm menzil ve maliyet hesaplamaları bu değerlere göre otomatik güncellenir.</p>
+
+                <form onsubmit="saveAppSettings(event)" class="space-y-5">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-xs font-extrabold uppercase text-slate-400 mb-2">Net Batarya Kapasitesi (kWh)</label>
+                            <input type="number" id="setCapacity" step="0.5" min="10" max="250" required class="w-full bg-cockpit-bg border border-slate-700 rounded-2xl px-4 py-4 font-mono text-xl font-extrabold text-white focus:outline-none focus:border-sky-500">
+                            <span class="text-xs text-slate-500 mt-1 block">Varsayılan: 44 kWh</span>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-extrabold uppercase text-slate-400 mb-2">Ortalama Tüketim (kWh / 100 km)</label>
+                            <input type="number" id="setConsumption" step="0.1" min="5" max="50" required class="w-full bg-cockpit-bg border border-slate-700 rounded-2xl px-4 py-4 font-mono text-xl font-extrabold text-white focus:outline-none focus:border-sky-500">
+                            <span class="text-xs text-slate-500 mt-1 block">Varsayılan: 15.8 kWh/100km</span>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-extrabold uppercase text-slate-400 mb-2">Evde Şarj Birim Fiyatı (TL / kWh)</label>
+                            <input type="number" id="setHomePrice" step="0.05" min="0" required class="w-full bg-cockpit-bg border border-slate-700 rounded-2xl px-4 py-4 font-mono text-xl font-extrabold text-emerald-400 focus:outline-none focus:border-sky-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-extrabold uppercase text-slate-400 mb-2">Dış İstasyon Ort. Fiyat (TL / kWh)</label>
+                            <input type="number" id="setPublicPrice" step="0.05" min="0" required class="w-full bg-cockpit-bg border border-slate-700 rounded-2xl px-4 py-4 font-mono text-xl font-extrabold text-sky-400 focus:outline-none focus:border-sky-500">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-4 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-lg transition active:scale-95 shadow-lg shadow-sky-500/20">
+                        Ayarları Kaydet
+                    </button>
+                </form>
+
+                <!-- Veri Yedekleme ve Sıfırlama Bölümü -->
+                <div class="border-t border-slate-800 mt-8 pt-6">
+                    <h3 class="text-sm font-extrabold uppercase text-slate-400 mb-4">Veri Yönetimi</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button onclick="exportDataBackup()" class="py-3.5 px-4 rounded-2xl bg-cockpit-cardLight hover:bg-slate-700 border border-slate-700 text-white font-bold text-sm flex items-center justify-center gap-2 transition active:scale-95">
+                            <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            <span>Verileri Yedekle (JSON İndir)</span>
+                        </button>
+
+                        <button onclick="requestResetConfirmation()" id="btnResetData" class="py-3.5 px-4 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-400 font-bold text-sm flex items-center justify-center gap-2 transition active:scale-95">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            <span id="resetBtnText">Tüm Verileri Sıfırla</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
     </main>
 
-    <!-- 4. ALT PANEL: HIZLI ŞARJ HESAPLAYICI BUTONU VE ARAÇ NOTLARI -->
-    <footer class="bg-white/95 dark:bg-cockpit-card/95 border border-slate-200 dark:border-cockpit-border rounded-3xl p-3.5 md:px-6 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 shadow-lg">
-        
-        <!-- Sol: Hızlı Şarj Maliyet & Süre Hesaplayıcı Tetikleyici -->
-        <button onclick="openModal('chargeCalcModal')" class="px-5 py-3.5 rounded-2xl accent-bg text-white font-bold text-sm md:text-base flex items-center justify-center gap-3 hover:opacity-95 active:scale-98 transition shadow-md shrink-0">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
-            <span>Şarj Maliyet & Süre Hesapla</span>
-        </button>
-
-        <!-- Sağ: Hızlı Araç Notları (Otopark Katı, Lastik Basıncı vb.) -->
-        <div class="flex-grow flex items-center gap-2 bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-2">
-            <svg class="w-5 h-5 accent-text shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-            <input type="text" id="quickVehicleNote" oninput="saveQuickNote(this.value)" placeholder="Hızlı araç notu (Örn: Otopark B2 - D14, Lastik 38 PSI)..." class="w-full bg-transparent text-sm md:text-base font-medium focus:outline-none placeholder-slate-400">
-            <button onclick="clearQuickNote()" title="Notu Temizle" class="p-1.5 text-slate-400 hover:text-rose-500 transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+    <!-- ==================== ALT GEZİNME ÇUBUĞU (BOTTOM TAB BAR) ==================== -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-cockpit-card/95 backdrop-blur-lg border-t border-cockpit-border px-2 py-2 shadow-2xl">
+        <div class="max-w-5xl mx-auto grid grid-cols-4 gap-2">
+            
+            <!-- Sekme 1: Kokpit -->
+            <button onclick="switchTab('kokpit')" id="nav-kokpit" class="nav-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 py-2.5 px-2 rounded-2xl bg-sky-500 text-slate-950 font-extrabold transition active:scale-95">
+                <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span class="text-xs sm:text-sm md:text-base">Kokpit</span>
             </button>
+
+            <!-- Sekme 2: Batarya & Şarj -->
+            <button onclick="switchTab('sarj')" id="nav-sarj" class="nav-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 py-2.5 px-2 rounded-2xl text-slate-400 hover:bg-cockpit-cardLight font-bold transition active:scale-95">
+                <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                </svg>
+                <span class="text-xs sm:text-sm md:text-base">Batarya & Şarj</span>
+            </button>
+
+            <!-- Sekme 3: Maliyet & Kayıt -->
+            <button onclick="switchTab('kayit')" id="nav-kayit" class="nav-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 py-2.5 px-2 rounded-2xl text-slate-400 hover:bg-cockpit-cardLight font-bold transition active:scale-95">
+                <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+                </svg>
+                <span class="text-xs sm:text-sm md:text-base">Maliyet & Kayıt</span>
+            </button>
+
+            <!-- Sekme 4: Ayarlar -->
+            <button onclick="switchTab('ayarlar')" id="nav-ayarlar" class="nav-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 py-2.5 px-2 rounded-2xl text-slate-400 hover:bg-cockpit-cardLight font-bold transition active:scale-95">
+                <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+                <span class="text-xs sm:text-sm md:text-base">Ayarlar</span>
+            </button>
+
         </div>
-
-    </footer>
-
-    <!-- ==================== MODALLAR ==================== -->
-
-    <!-- MODAL 1: ŞARJ MALİYET & SÜRE HESAPLAYICI -->
-    <div id="chargeCalcModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white dark:bg-cockpit-card border border-slate-200 dark:border-slate-700 rounded-3xl w-full max-w-xl p-6 shadow-2xl">
-            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4 mb-5">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-2xl accent-bg text-white flex items-center justify-center">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                    </div>
-                    <div>
-                        <h3 class="text-lg font-extrabold">Şarj Maliyet & Süre Hesaplayıcı</h3>
-                        <p class="text-xs text-slate-400">İstasyon başında dolum tutarını ve süresini hesaplayın</p>
-                    </div>
-                </div>
-                <button onclick="closeModal('chargeCalcModal')" class="p-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-rose-500 hover:text-white transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                </button>
-            </div>
-
-            <div class="grid grid-cols-2 gap-4 mb-5">
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Mevcut Şarj (%)</label>
-                    <input type="number" id="calcStartPct" value="20" min="0" max="99" oninput="calculateChargeSession()" class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl px-4 py-3 font-mono text-lg font-bold focus:outline-none focus:border-sky-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Hedef Şarj (%)</label>
-                    <input type="number" id="calcTargetPct" value="80" min="1" max="100" oninput="calculateChargeSession()" class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl px-4 py-3 font-mono text-lg font-bold focus:outline-none focus:border-sky-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Batarya Kapasitesi (kWh)</label>
-                    <input type="number" id="calcCapacity" value="64" min="10" max="200" oninput="calculateChargeSession()" class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl px-4 py-3 font-mono text-lg font-bold focus:outline-none focus:border-sky-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Birim Fiyat (TL / kWh)</label>
-                    <input type="number" id="calcPrice" value="9.90" step="0.1" min="0" oninput="calculateChargeSession()" class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl px-4 py-3 font-mono text-lg font-bold focus:outline-none focus:border-sky-500">
-                </div>
-                <div class="col-span-2">
-                    <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">İstasyon Şarj Gücü (kW)</label>
-                    <div class="grid grid-cols-4 gap-2">
-                        <button type="button" onclick="setCalcPower(11)" class="calc-pwr-btn py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-mono text-xs font-bold hover:opacity-80">11 kW (AC)</button>
-                        <button type="button" onclick="setCalcPower(22)" class="calc-pwr-btn py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-mono text-xs font-bold hover:opacity-80">22 kW (AC)</button>
-                        <button type="button" onclick="setCalcPower(120)" class="calc-pwr-btn py-2.5 rounded-xl accent-bg text-white font-mono text-xs font-bold hover:opacity-80">120 kW (DC)</button>
-                        <button type="button" onclick="setCalcPower(180)" class="calc-pwr-btn py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-mono text-xs font-bold hover:opacity-80">180 kW (DC)</button>
-                    </div>
-                    <input type="hidden" id="calcPowerKw" value="120">
-                </div>
-            </div>
-
-            <!-- Hesaplama Sonuç Kartı -->
-            <div class="bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 grid grid-cols-3 gap-3 text-center">
-                <div>
-                    <span class="text-xs font-bold text-slate-400 block">Alınacak Enerji</span>
-                    <span id="resEnergyKwh" class="font-mono text-xl md:text-2xl font-extrabold mt-1 block">38.4 kWh</span>
-                </div>
-                <div class="border-x border-slate-300 dark:border-slate-800">
-                    <span class="text-xs font-bold text-slate-400 block">Tahmini Tutar</span>
-                    <span id="resTotalCost" class="font-mono text-xl md:text-2xl font-extrabold text-emerald-500 mt-1 block">380.16 ₺</span>
-                </div>
-                <div>
-                    <span class="text-xs font-bold text-slate-400 block">Dolum Süresi</span>
-                    <span id="resChargeTime" class="font-mono text-xl md:text-2xl font-extrabold accent-text mt-1 block">~22 dk</span>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL 2: YENİ KISAYOL EKLE -->
-    <div id="addShortcutModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white dark:bg-cockpit-card border border-slate-200 dark:border-slate-700 rounded-3xl w-full max-w-md p-6 shadow-2xl">
-            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4 mb-5">
-                <h3 class="text-lg font-extrabold">Yeni Web Kısayolu Ekle</h3>
-                <button onclick="closeModal('addShortcutModal')" class="p-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-rose-500 hover:text-white transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                </button>
-            </div>
-
-            <form onsubmit="addNewShortcut(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Uygulama / Site Adı</label>
-                    <input type="text" id="shortcutName" required placeholder="Örn: YouTube, ABRP Rota, Haberler" class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-sky-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Web Adresi (URL)</label>
-                    <input type="url" id="shortcutUrl" required placeholder="https://www.youtube.com" class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-sky-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Simge Seçin</label>
-                    <div class="grid grid-cols-6 gap-2" id="emojiPicker">
-                        <button type="button" onclick="selectEmoji('🎬')" class="emoji-opt p-2.5 text-xl rounded-xl bg-slate-200 dark:bg-slate-800 border-2 border-sky-500">🎬</button>
-                        <button type="button" onclick="selectEmoji('🧭')" class="emoji-opt p-2.5 text-xl rounded-xl bg-slate-200 dark:bg-slate-800 border-2 border-transparent">🧭</button>
-                        <button type="button" onclick="selectEmoji('⚡')" class="emoji-opt p-2.5 text-xl rounded-xl bg-slate-200 dark:bg-slate-800 border-2 border-transparent">⚡</button>
-                        <button type="button" onclick="selectEmoji('🎧')" class="emoji-opt p-2.5 text-xl rounded-xl bg-slate-200 dark:bg-slate-800 border-2 border-transparent">🎧</button>
-                        <button type="button" onclick="selectEmoji('📰')" class="emoji-opt p-2.5 text-xl rounded-xl bg-slate-200 dark:bg-slate-800 border-2 border-transparent">📰</button>
-                        <button type="button" onclick="selectEmoji('🌐')" class="emoji-opt p-2.5 text-xl rounded-xl bg-slate-200 dark:bg-slate-800 border-2 border-transparent">🌐</button>
-                    </div>
-                    <input type="hidden" id="shortcutEmoji" value="🎬">
-                </div>
-                <button type="submit" class="w-full py-3.5 rounded-2xl accent-bg text-white font-bold text-sm hover:opacity-90 transition shadow-lg mt-2">
-                    Kısayolu Kaydet
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <!-- MODAL 3: ARAÇ PROFİLİ & BATARYA AYARLARI -->
-    <div id="vehicleSettingsModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white dark:bg-cockpit-card border border-slate-200 dark:border-slate-700 rounded-3xl w-full max-w-md p-6 shadow-2xl">
-            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4 mb-5">
-                <h3 class="text-lg font-extrabold">Araç & Batarya Profili</h3>
-                <button onclick="closeModal('vehicleSettingsModal')" class="p-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-rose-500 hover:text-white transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                </button>
-            </div>
-
-            <form onsubmit="saveVehicleSettings(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Araç Adı / Modeli</label>
-                    <input type="text" id="settingCarName" value="Elektrikli Aracım" class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl px-4 py-3 text-sm font-semibold focus:outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Net Batarya Kapasitesi (kWh)</label>
-                    <input type="number" id="settingBatteryKwh" value="64" min="15" max="250" step="0.5" class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl px-4 py-3 font-mono text-base font-bold focus:outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Ortalama Tüketim Bazı (kWh / 100 km)</label>
-                    <input type="number" id="settingAvgConsumption" value="15.8" min="8" max="40" step="0.1" class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl px-4 py-3 font-mono text-base font-bold focus:outline-none">
-                </div>
-                <button type="submit" class="w-full py-3.5 rounded-2xl accent-bg text-white font-bold text-sm hover:opacity-90 transition shadow-lg">
-                    Ayarları Uygula
-                </button>
-            </form>
-        </div>
-    </div>
+    </nav>
 
     <!-- BİLDİRİM TOAST MESAJI -->
-    <div id="toastNotification" class="fixed bottom-24 left-1/2 -translate-x-1/2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-5 py-3 rounded-2xl font-bold text-sm shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 z-50">
-        Mesaj
+    <div id="toastMsg" class="fixed top-20 left-1/2 -translate-x-1/2 bg-sky-500 text-slate-950 px-6 py-3 rounded-2xl font-extrabold text-sm md:text-base shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+        Bildirim
     </div>
 
-    <!-- ==================== JAVASCRIPT MANTIĞI ==================== -->
+    <!-- ==================== JAVASCRIPT UYGULAMA MANTIĞI ==================== -->
     <script>
-        // Varsayılan Uygulama Durumu (State)
-        const defaultShortcuts = [
-            { id: 1, name: 'ABRP Rota Plan', url: 'https://abetterrouteplanner.com', emoji: '🧭' },
-            { id: 2, name: 'YouTube', url: 'https://www.youtube.com', emoji: '🎬' },
-            { id: 3, name: 'TuneIn Radyo', url: 'https://tunein.com', emoji: '📻' },
-            { id: 4, name: 'PlugShare', url: 'https://www.plugshare.com', emoji: '🔌' }
-        ];
+        // Varsayılan Ayarlar ve Durum (LocalStorage destekli)
+        const DEFAULT_SETTINGS = {
+            capacity: 44,          // Net batarya kapasitesi (kWh)
+            consumption: 15.8,     // Ortalama tüketim (kWh/100km)
+            homePrice: 2.60,       // Evde şarj birim fiyatı (TL/kWh)
+            publicPrice: 9.90,     // Dış istasyon ortalama birim fiyatı (TL/kWh)
+            batteryPct: 80         // Mevcut batarya yüzdesi
+        };
 
-        let state = {
-            theme: localStorage.getItem('ev_theme') || 'dark',
-            driveMode: localStorage.getItem('ev_driveMode') || 'normal',
-            batteryPercent: parseInt(localStorage.getItem('ev_batteryPercent')) || 76,
-            carName: localStorage.getItem('ev_carName') || '64 kWh EV',
-            batteryCapacity: parseFloat(localStorage.getItem('ev_batteryCapacity')) || 64,
-            baseConsumption: parseFloat(localStorage.getItem('ev_baseConsumption')) || 15.8,
-            shortcuts: JSON.parse(localStorage.getItem('ev_shortcuts')) || defaultShortcuts,
-            quickNote: localStorage.getItem('ev_quickNote') || '',
-            activeTrip: 'A',
-            trips: {
-                A: { distance: 0, seconds: 0, running: false },
-                B: { distance: 0, seconds: 0, running: false }
-            }
+        let appData = {
+            settings: JSON.parse(localStorage.getItem('ev_tab_settings')) || { ...DEFAULT_SETTINGS },
+            records: JSON.parse(localStorage.getItem('ev_tab_records')) || []
         };
 
         let gpsWatchId = null;
-        let simInterval = null;
-        let tripInterval = null;
+        let simTimer = null;
         let currentSpeed = 0;
+        let maxSpeed = 0;
+        let resetConfirmPending = false;
 
-        // Sayfa Yüklendiğinde Başlat
+        // Sayfa Yüklendiğinde Çalıştır
         window.onload = function () {
-            applyTheme(state.theme);
-            setDriveMode(state.driveMode, false);
             updateClock();
             setInterval(updateClock, 1000);
-            
-            // Araç bilgilerini yükle
-            document.getElementById('headerCarName').textContent = state.carName;
-            document.getElementById('settingCarName').value = state.carName;
-            document.getElementById('settingBatteryKwh').value = state.batteryCapacity;
-            document.getElementById('settingAvgConsumption').value = state.baseConsumption;
-            document.getElementById('calcCapacity').value = state.batteryCapacity;
-            document.getElementById('quickVehicleNote').value = state.quickNote;
 
-            // Batarya ve kısayolları çiz
-            setBatteryPercent(state.batteryPercent, false);
-            renderShortcuts();
-            calculateChargeSession();
-            startTripLoop();
+            // Bugünün tarihini kayıt formuna ata
+            const todayStr = new Date().toISOString().split('T')[0];
+            document.getElementById('recDate').value = todayStr;
+
+            // Ayarları form ve arayüze yükle
+            loadSettingsToUI();
+            setGlobalBattery(appData.settings.batteryPct, false);
+            document.getElementById('calcStartSlider').value = Math.min(appData.settings.batteryPct, 80);
+            updateChargePlanner();
+            renderChargeHistory();
         };
 
-        // --- 1. SAAT VE TÜRKÇE TARİH ---
+        // --- 1. SEKME GEÇİŞ SİSTEMİ ---
+        function switchTab(tabName) {
+            // Tüm panelleri gizle
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            // Seçilen paneli göster
+            const targetPanel = document.getElementById(`tab-${tabName}`);
+            if (targetPanel) targetPanel.classList.add('active');
+
+            // Alt navigasyon butonlarının stillerini güncelle
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-sky-500', 'text-slate-950', 'font-extrabold');
+                btn.classList.add('text-slate-400', 'hover:bg-cockpit-cardLight', 'font-bold');
+            });
+
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-400', 'hover:bg-cockpit-cardLight', 'font-bold');
+                activeBtn.classList.add('bg-sky-500', 'text-slate-950', 'font-extrabold');
+            }
+        }
+
+        // --- 2. SAAT, TARİH VE TAM EKRAN ---
         function updateClock() {
             const now = new Date();
-            const hours = String(now.getHours()).padStart(2, '0');
-            const minutes = String(now.getMinutes()).padStart(2, '0');
-            const seconds = String(now.getSeconds()).padStart(2, '0');
-
-            document.getElementById('clockTime').textContent = `${hours}:${minutes}`;
-            document.getElementById('clockSeconds').textContent = seconds;
+            document.getElementById('headerClock').textContent =
+                `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            document.getElementById('headerSeconds').textContent =
+                String(now.getSeconds()).padStart(2, '0');
 
             const days = ['PAZAR', 'PAZARTESİ', 'SALI', 'ÇARŞAMBA', 'PERŞEMBE', 'CUMA', 'CUMARTESİ'];
             const months = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 
-            document.getElementById('dateDay').textContent = days[now.getDay()];
-            document.getElementById('dateFull').textContent = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
-        }
-
-        // --- 2. TEMA & TAM EKRAN & SÜRÜŞ MODU ---
-        function applyTheme(theme) {
-            const html = document.documentElement;
-            if (theme === 'dark') {
-                html.classList.add('dark');
-            } else {
-                html.classList.remove('dark');
-            }
-            state.theme = theme;
-            localStorage.setItem('ev_theme', theme);
-        }
-
-        function toggleTheme() {
-            const nextTheme = state.theme === 'dark' ? 'light' : 'dark';
-            applyTheme(nextTheme);
-            showToast(nextTheme === 'dark' ? 'Gece Sürüş Modu Aktif' : 'Gündüz Yüksek Kontrast Modu Aktif');
+            document.getElementById('headerDay').textContent = days[now.getDay()];
+            document.getElementById('headerDate').textContent = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
         }
 
         function toggleFullScreen() {
@@ -635,405 +570,356 @@
                     showToast('Tarayıcı tam ekran izni vermedi');
                 });
             } else {
-                if (document.exitFullscreen) {
-                    document.exitFullscreen();
-                }
+                if (document.exitFullscreen) document.exitFullscreen();
             }
         }
 
-        function setDriveMode(mode, notify = true) {
-            state.driveMode = mode;
-            localStorage.setItem('ev_driveMode', mode);
-            document.body.setAttribute('data-drive-mode', mode);
-
-            // Buton aktiflik stillerini güncelle
-            document.querySelectorAll('.mode-btn').forEach(btn => {
-                btn.classList.remove('bg-white', 'dark:bg-slate-800', 'shadow-sm', 'text-slate-900', 'dark:text-white');
-                btn.classList.add('text-slate-500', 'dark:text-slate-400');
-            });
-
-            const activeBtn = document.getElementById(`btn-mode-${mode}`);
-            if (activeBtn) {
-                activeBtn.classList.remove('text-slate-500', 'dark:text-slate-400');
-                activeBtn.classList.add('bg-white', 'dark:bg-slate-800', 'shadow-sm', 'text-slate-900', 'dark:text-white');
-            }
-
-            // Menzil hesabını sürüş moduna göre güncelle
-            updateBatteryDisplay();
-
-            if (notify) {
-                const names = { eco: 'ECO (Maksimum Menzil)', normal: 'NORMAL Sürüş', sport: 'SPORT (Yüksek Performans)' };
-                showToast(`Sürüş Modu: ${names[mode]}`);
-            }
-        }
-
-        // --- 3. CANLI HIZ (GPS & DEMO SİMÜLASYON) ---
-        function requestGPS() {
-            if (simInterval) toggleSpeedSim(); // Demo açıksa kapat
+        // --- 3. CANLI GPS HIZ & SİMÜLASYON ---
+        function startRealGPS() {
+            if (simTimer) toggleSimulation();
 
             if (!('geolocation' in navigator)) {
-                showToast('Cihazınızda GPS desteği bulunamadı');
+                showToast('Cihazda GPS bulunamadı');
                 return;
             }
 
-            document.getElementById('gpsStatusText').textContent = 'GPS Aranıyor...';
+            document.getElementById('gpsStatus').textContent = 'Uydu Aranıyor...';
             gpsWatchId = navigator.geolocation.watchPosition(
                 (pos) => {
-                    document.getElementById('gpsStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
-                    document.getElementById('gpsStatusText').textContent = 'GPS Aktif';
-                    // m/s -> km/h dönüşümü
-                    const speedKmh = pos.coords.speed ? Math.round(pos.coords.speed * 3.6) : 0;
-                    updateSpeedUI(speedKmh);
+                    document.getElementById('gpsDot').className = 'w-3 h-3 rounded-full bg-emerald-400';
+                    document.getElementById('gpsStatus').textContent = 'Uydu GPS Aktif';
+                    const kmh = pos.coords.speed ? Math.round(pos.coords.speed * 3.6) : 0;
+                    updateSpeedDisplay(kmh);
                 },
-                (err) => {
-                    document.getElementById('gpsStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
-                    document.getElementById('gpsStatusText').textContent = 'GPS İzni Yok';
-                    showToast('GPS erişilemedi. Demo Sürüş modunu kullanabilirsiniz.');
+                () => {
+                    document.getElementById('gpsDot').className = 'w-3 h-3 rounded-full bg-rose-500';
+                    document.getElementById('gpsStatus').textContent = 'GPS İzni Reddedildi';
+                    showToast('GPS konumu alınamadı. Demo Sürüşü deneyebilirsiniz.');
                 },
                 { enableHighAccuracy: true, maximumAge: 1000 }
             );
         }
 
-        function toggleSpeedSim() {
-            const btn = document.getElementById('btnSimToggle');
-            if (simInterval) {
-                clearInterval(simInterval);
-                simInterval = null;
-                updateSpeedUI(0);
+        function toggleSimulation() {
+            const btn = document.getElementById('btnSimMode');
+            if (simTimer) {
+                clearInterval(simTimer);
+                simTimer = null;
+                updateSpeedDisplay(0);
                 btn.textContent = 'Demo Sürüş';
-                btn.classList.remove('accent-bg', 'text-white');
-                document.getElementById('gpsStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse';
-                document.getElementById('gpsStatusText').textContent = 'GPS Bekleniyor';
+                btn.classList.remove('bg-sky-500', 'text-slate-950');
+                document.getElementById('gpsDot').className = 'w-3 h-3 rounded-full bg-amber-500 animate-pulse';
+                document.getElementById('gpsStatus').textContent = 'GPS Hazır';
             } else {
                 if (gpsWatchId) {
                     navigator.geolocation.clearWatch(gpsWatchId);
                     gpsWatchId = null;
                 }
                 btn.textContent = 'Demoyu Durdur';
-                btn.classList.add('accent-bg', 'text-white');
-                document.getElementById('gpsStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-sky-400 animate-ping';
-                document.getElementById('gpsStatusText').textContent = 'Simülasyon Aktif';
+                btn.classList.add('bg-sky-500', 'text-slate-950');
+                document.getElementById('gpsDot').className = 'w-3 h-3 rounded-full bg-sky-400 animate-ping';
+                document.getElementById('gpsStatus').textContent = 'Demo Sürüş Aktif';
 
-                let targetSpeed = 72;
-                simInterval = setInterval(() => {
-                    if (Math.random() > 0.7) {
-                        targetSpeed = Math.floor(Math.random() * 95) + 20; // 20 - 115 km/s arası
+                let target = 78;
+                simTimer = setInterval(() => {
+                    if (Math.random() > 0.72) {
+                        target = Math.floor(Math.random() * 95) + 15;
                     }
-                    const diff = targetSpeed - currentSpeed;
+                    const diff = target - currentSpeed;
                     const step = Math.sign(diff) * Math.min(Math.abs(diff), Math.floor(Math.random() * 5) + 1);
-                    updateSpeedUI(Math.max(0, currentSpeed + step));
-                }, 600);
+                    updateSpeedDisplay(Math.max(0, currentSpeed + step));
+                }, 550);
             }
         }
 
-        function updateSpeedUI(newSpeed) {
-            const prevSpeed = currentSpeed;
-            currentSpeed = newSpeed;
-            document.getElementById('speedDisplay').textContent = currentSpeed;
+        function updateSpeedDisplay(kmh) {
+            const prev = currentSpeed;
+            currentSpeed = kmh;
+            if (kmh > maxSpeed) maxSpeed = kmh;
 
-            // Anlık güç / rejenerasyon simülasyonu
-            const accel = currentSpeed - prevSpeed;
-            let kw = 0;
-            if (currentSpeed === 0) {
-                kw = 1; // Klima/sistem tüketimi
-            } else if (accel < -1) {
-                kw = Math.max(-45, accel * 8); // Rejeneratif frenleme
+            document.getElementById('speedValue').textContent = kmh;
+            document.getElementById('maxSpeedValue').textContent = `${maxSpeed} km/s`;
+
+            // Anlık güç tahmini
+            const powerEl = document.getElementById('instantPowerValue');
+            if (kmh === 0) {
+                powerEl.textContent = '1 kW';
+                powerEl.className = 'font-mono text-xl font-extrabold text-slate-300';
+            } else if (kmh < prev - 1) {
+                const regen = Math.max(-35, (kmh - prev) * 6);
+                powerEl.textContent = `${regen} kW (Şarj)`;
+                powerEl.className = 'font-mono text-xl font-extrabold text-emerald-400';
             } else {
-                const modeFactor = state.driveMode === 'sport' ? 1.35 : (state.driveMode === 'eco' ? 0.85 : 1);
-                kw = Math.round(((currentSpeed * 0.25) + (Math.max(0, accel) * 12)) * modeFactor);
+                const kw = Math.round(kmh * 0.24 + Math.max(0, kmh - prev) * 8);
+                powerEl.textContent = `${kw} kW`;
+                powerEl.className = 'font-mono text-xl font-extrabold text-sky-400';
             }
+        }
 
-            const powerEl = document.getElementById('powerKwDisplay');
-            const regenBar = document.getElementById('regenBar');
-            const powerBar = document.getElementById('powerBar');
+        // --- 4. KOKPİT BATARYA & MENZİL ---
+        function setGlobalBattery(pct, save = true) {
+            const val = Math.max(1, Math.min(100, parseInt(pct)));
+            appData.settings.batteryPct = val;
+            if (save) saveSettingsToStorage();
 
-            if (kw < 0) {
-                powerEl.innerHTML = `<span class="text-emerald-400">${kw}</span> <span class="text-sm font-normal">kW</span>`;
-                regenBar.style.width = `${Math.min(100, Math.abs(kw) * 2)}%`;
-                powerBar.style.width = '0%';
+            const cap = appData.settings.capacity;
+            const cons = appData.settings.consumption;
+            const kwhLeft = (cap * (val / 100)).toFixed(1);
+            const rangeKm = Math.round((kwhLeft / cons) * 100);
+
+            document.getElementById('kokpitBatterySlider').value = val;
+            document.getElementById('kokpitBatteryPct').textContent = `${val}%`;
+            document.getElementById('kokpitBatteryKwh').textContent = `${kwhLeft} / ${cap} kWh`;
+            document.getElementById('kokpitRange').textContent = rangeKm;
+
+            const bar = document.getElementById('kokpitBatteryBar');
+            bar.style.width = `${val}%`;
+            if (val <= 20) {
+                bar.className = 'h-full rounded-xl bg-rose-500 transition-all duration-300 flex items-center justify-end pr-3';
             } else {
-                powerEl.innerHTML = `${kw} <span class="text-sm font-normal">kW</span>`;
-                regenBar.style.width = '0%';
-                powerBar.style.width = `${Math.min(100, kw * 0.8)}%`;
+                bar.className = 'h-full rounded-xl bg-gradient-to-r from-emerald-500 to-sky-400 transition-all duration-300 flex items-center justify-end pr-3';
             }
         }
 
-        // --- 4. BATARYA & MENZİL HESAPLAMA ---
-        function setBatteryPercent(val, save = true) {
-            const pct = Math.max(1, Math.min(100, parseInt(val)));
-            state.batteryPercent = pct;
-            if (save) localStorage.setItem('ev_batteryPercent', pct);
-
-            document.getElementById('batterySlider').value = pct;
-            document.getElementById('calcStartPct').value = pct;
-            updateBatteryDisplay();
-            calculateChargeSession();
+        function changeBatteryBy(delta) {
+            setGlobalBattery(appData.settings.batteryPct + delta);
         }
 
-        function adjustBattery(delta) {
-            setBatteryPercent(state.batteryPercent + delta);
+        // --- 5. SEKME 2: BATARYA & ŞARJ PLANLAYICI ---
+        function setTargetCharge(pct) {
+            document.getElementById('calcTargetSlider').value = pct;
+            updateChargePlanner();
         }
 
-        function updateBatteryDisplay() {
-            const pct = state.batteryPercent;
-            const kwhLeft = (state.batteryCapacity * (pct / 100)).toFixed(1);
+        function updateChargePlanner() {
+            const start = parseInt(document.getElementById('calcStartSlider').value);
+            let target = parseInt(document.getElementById('calcTargetSlider').value);
 
-            // Sürüş moduna göre menzil katsayısı
-            const modeMultiplier = state.driveMode === 'eco' ? 1.08 : (state.driveMode === 'sport' ? 0.88 : 1.0);
-            const effectiveConsumption = state.baseConsumption / modeMultiplier;
-            const estRange = Math.round((kwhLeft / effectiveConsumption) * 100);
-
-            document.getElementById('batteryPercentText').textContent = `${pct}%`;
-            document.getElementById('batteryKwhLeft').textContent = `${kwhLeft} / ${state.batteryCapacity} kWh`;
-            document.getElementById('rangeDisplay').textContent = estRange;
-
-            const fillBar = document.getElementById('batteryFillBar');
-            fillBar.style.width = `${pct}%`;
-
-            // Düşük batarya uyarısı rengi
-            if (pct <= 20) {
-                fillBar.classList.remove('accent-bg');
-                fillBar.classList.add('bg-rose-500');
-            } else {
-                fillBar.classList.remove('bg-rose-500');
-                fillBar.classList.add('accent-bg');
+            if (target < start) {
+                target = start;
+                document.getElementById('calcTargetSlider').value = target;
             }
 
-            // %80 Hedef Şarj Süreleri
-            if (pct >= 80) {
-                document.getElementById('dcChargeEst').textContent = 'DC: Hedefe Ulaşıldı';
-                document.getElementById('acChargeEst').textContent = 'AC: Hedefe Ulaşıldı';
-            } else {
-                const neededKwh = state.batteryCapacity * ((80 - pct) / 100);
-                const dcMins = Math.max(1, Math.round((neededKwh / 100) * 60 * 1.1));
-                const acMins = Math.max(1, Math.round((neededKwh / 11) * 60));
-                
-                document.getElementById('dcChargeEst').textContent = `DC (100kW): ~${formatMinutes(dcMins)}`;
-                document.getElementById('acChargeEst').textContent = `AC (11kW): ~${formatMinutes(acMins)}`;
-            }
-        }
+            document.getElementById('calcCurrentPctLabel').textContent = `${start}%`;
+            document.getElementById('calcTargetPctLabel').textContent = `${target}%`;
 
-        function formatMinutes(totalMins) {
-            if (totalMins < 60) return `${totalMins} dk`;
-            const h = Math.floor(totalMins / 60);
-            const m = totalMins % 60;
-            return `${h} sa ${m} dk`;
-        }
+            const cap = appData.settings.capacity;
+            const cons = appData.settings.consumption;
+            const neededKwh = cap * ((target - start) / 100);
+            const addedRange = Math.round((neededKwh / cons) * 100);
 
-        // --- 5. YOLCULUK SAYACI (TRIP A / B) ---
-        function switchTripTab(tab) {
-            state.activeTrip = tab;
-            const btnA = document.getElementById('tabTripA');
-            const btnB = document.getElementById('tabTripB');
+            document.getElementById('plannerNeededKwh').textContent = `${neededKwh.toFixed(1)} kWh`;
+            document.getElementById('plannerAddedRange').textContent = `+${addedRange} km`;
 
-            if (tab === 'A') {
-                btnA.className = 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold accent-bg text-white transition';
-                btnB.className = 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 transition';
-            } else {
-                btnB.className = 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold accent-bg text-white transition';
-                btnA.className = 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 transition';
-            }
-            updateTripUI();
-        }
+            // İstasyon tiplerine göre kartları oluştur
+            const chargers = [
+                { name: 'AC 11 kW', type: 'Ev / Wallbox', kw: 11, price: appData.settings.homePrice, color: 'text-emerald-400', factor: 1.03 },
+                { name: 'AC 22 kW', type: 'Halka Açık AC', kw: 22, price: appData.settings.publicPrice * 0.85, color: 'text-sky-400', factor: 1.03 },
+                { name: 'DC 50 kW', type: 'Hızlı Şarj', kw: 50, price: appData.settings.publicPrice, color: 'text-amber-400', factor: 1.10 },
+                { name: 'DC 100 kW', type: 'Yüksek Hızlı', kw: 100, price: appData.settings.publicPrice, color: 'text-orange-400', factor: 1.12 },
+                { name: 'DC 150 kW', type: 'Ultra Hızlı', kw: 150, price: appData.settings.publicPrice * 1.05, color: 'text-rose-400', factor: 1.15 }
+            ];
 
-        function toggleTripTimer() {
-            const trip = state.trips[state.activeTrip];
-            trip.running = !trip.running;
-            updateTripUI();
-        }
-
-        function resetCurrentTrip() {
-            state.trips[state.activeTrip] = { distance: 0, seconds: 0, running: false };
-            updateTripUI();
-            showToast(`Yolculuk ${state.activeTrip} sıfırlandı`);
-        }
-
-        function startTripLoop() {
-            tripInterval = setInterval(() => {
-                ['A', 'B'].forEach(key => {
-                    const t = state.trips[key];
-                    if (t.running) {
-                        t.seconds += 1;
-                        // Hız varsa gerçek/simüle mesafe ekle, yoksa varsayılan şehir içi ortalama (36 km/s = 0.01 km/sn) ilerlet
-                        const speedToUse = currentSpeed > 0 ? currentSpeed : 36;
-                        t.distance += (speedToUse / 3600);
-                    }
-                });
-                updateTripUI();
-            }, 1000);
-        }
-
-        function updateTripUI() {
-            const trip = state.trips[state.activeTrip];
-            const btn = document.getElementById('btnTripStartPause');
-            btn.textContent = trip.running ? 'Duraklat' : 'Başlat';
-            btn.className = trip.running 
-                ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-500 hover:bg-amber-500/30 transition'
-                : 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-500 hover:bg-emerald-500/30 transition';
-
-            document.getElementById('tripDistance').innerHTML = `${trip.distance.toFixed(1)} <small class="text-xs font-normal">km</small>`;
-
-            const mins = String(Math.floor(trip.seconds / 60)).padStart(2, '0');
-            const secs = String(trip.seconds % 60).padStart(2, '0');
-            document.getElementById('tripDuration').textContent = `${mins}:${secs}`;
-
-            const modeFactor = state.driveMode === 'eco' ? 0.92 : (state.driveMode === 'sport' ? 1.15 : 1.0);
-            const avgKwh = (state.baseConsumption * modeFactor).toFixed(1);
-            document.getElementById('tripConsumption').innerHTML = `${avgKwh} <small class="text-xs font-normal">kWh</small>`;
-        }
-
-        // --- 6. ÖZELLEŞTİRİLEBİLİR KISAYOLLAR ---
-        function renderShortcuts() {
-            const grid = document.getElementById('customShortcutsGrid');
+            const grid = document.getElementById('chargerComparisonGrid');
             grid.innerHTML = '';
-            document.getElementById('customShortcutCount').textContent = `${state.shortcuts.length} kısayol kayıtlı`;
 
-            state.shortcuts.forEach(item => {
+            chargers.forEach(ch => {
+                const mins = neededKwh > 0 ? Math.max(1, Math.round((neededKwh / ch.kw) * 60 * ch.factor)) : 0;
+                const cost = (neededKwh * ch.price).toFixed(2);
+
                 const card = document.createElement('div');
-                card.className = 'relative group bg-slate-100 dark:bg-slate-900/90 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 flex flex-col items-center justify-center text-center transition';
-                
+                card.className = 'bg-cockpit-card border border-cockpit-border rounded-3xl p-5 flex flex-col justify-between shadow-lg';
                 card.innerHTML = `
-                    <button onclick="deleteShortcut(${item.id})" title="Kısayolu Sil" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-500/15 text-rose-500 hover:bg-rose-500 hover:text-white flex items-center justify-center opacity-70 group-hover:opacity-100 transition text-xs font-bold">✕</button>
-                    <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="w-full h-full flex flex-col items-center justify-center">
-                        <span class="text-2xl md:text-3xl mb-1.5">${item.emoji}</span>
-                        <span class="font-bold text-xs md:text-sm line-clamp-1">${item.name}</span>
-                    </a>
+                    <div>
+                        <span class="text-xs font-extrabold uppercase text-slate-400">${ch.type}</span>
+                        <div class="font-mono text-2xl font-extrabold ${ch.color} mt-0.5">${ch.name}</div>
+                    </div>
+                    <div class="my-4 border-y border-slate-800 py-3">
+                        <span class="text-xs font-bold text-slate-400 block">Tahmini Süre</span>
+                        <span class="font-mono text-2xl font-extrabold text-white">${formatDuration(mins)}</span>
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold text-slate-400 block">Tahmini Tutar</span>
+                        <span class="font-mono text-xl font-extrabold text-emerald-400">${cost} ₺</span>
+                    </div>
                 `;
                 grid.appendChild(card);
             });
         }
 
-        function selectEmoji(emoji) {
-            document.getElementById('shortcutEmoji').value = emoji;
-            document.querySelectorAll('.emoji-opt').forEach(btn => {
-                btn.classList.remove('border-sky-500');
-                btn.classList.add('border-transparent');
-                if (btn.textContent === emoji) {
-                    btn.classList.remove('border-transparent');
-                    btn.classList.add('border-sky-500');
-                }
-            });
+        function formatDuration(totalMinutes) {
+            if (totalMinutes === 0) return '0 dk';
+            if (totalMinutes < 60) return `${totalMinutes} dk`;
+            const h = Math.floor(totalMinutes / 60);
+            const m = totalMinutes % 60;
+            return m > 0 ? `${h} sa ${m} dk` : `${h} saat`;
         }
 
-        function addNewShortcut(e) {
-            e.preventDefault();
-            const name = document.getElementById('shortcutName').value.trim();
-            let url = document.getElementById('shortcutUrl').value.trim();
-            const emoji = document.getElementById('shortcutEmoji').value;
+        // --- 6. SEKME 3: MALİYET & ŞARJ KAYIT DEFTERİ ---
+        function autofillPriceByType() {
+            calculateRecordCostPreview();
+        }
 
-            if (!url.startsWith('http://') && !url.startsWith('https://')) {
-                url = 'https://' + url;
+        function calculateRecordCostPreview() {
+            const kwh = parseFloat(document.getElementById('recKwh').value);
+            const type = document.getElementById('recType').value;
+            if (!isNaN(kwh) && kwh > 0) {
+                const unitPrice = type.startsWith('Ev') ? appData.settings.homePrice : appData.settings.publicPrice;
+                document.getElementById('recCost').value = (kwh * unitPrice).toFixed(2);
+            }
+        }
+
+        function addChargeRecord(e) {
+            e.preventDefault();
+            const date = document.getElementById('recDate').value;
+            const type = document.getElementById('recType').value;
+            const kwh = parseFloat(document.getElementById('recKwh').value);
+            const cost = parseFloat(document.getElementById('recCost').value);
+
+            appData.records.unshift({
+                id: Date.now(),
+                date,
+                type,
+                kwh,
+                cost
+            });
+
+            localStorage.setItem('ev_tab_records', JSON.stringify(appData.records));
+            renderChargeHistory();
+            document.getElementById('recKwh').value = '';
+            document.getElementById('recCost').value = '';
+            showToast('Şarj kaydı eklendi');
+        }
+
+        function deleteChargeRecord(id) {
+            appData.records = appData.records.filter(r => r.id !== id);
+            localStorage.setItem('ev_tab_records', JSON.stringify(appData.records));
+            renderChargeHistory();
+            showToast('Kayıt silindi');
+        }
+
+        function renderChargeHistory() {
+            const listEl = document.getElementById('chargeHistoryList');
+            listEl.innerHTML = '';
+
+            let totalCost = 0;
+            let totalKwh = 0;
+
+            appData.records.forEach(rec => {
+                totalCost += rec.cost;
+                totalKwh += rec.kwh;
+
+                const row = document.createElement('div');
+                row.className = 'bg-cockpit-bg border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3';
+                row.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center font-extrabold text-sm">
+                            ⚡
+                        </div>
+                        <div>
+                            <div class="font-extrabold text-base text-white">${rec.type}</div>
+                            <div class="text-xs font-semibold text-slate-400">${rec.date} • Birim: ${(rec.cost / rec.kwh).toFixed(2)} ₺/kWh</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="text-right">
+                            <div class="font-mono text-lg font-extrabold text-emerald-400">${rec.cost.toFixed(2)} ₺</div>
+                            <div class="font-mono text-xs font-bold text-slate-400">${rec.kwh.toFixed(1)} kWh</div>
+                        </div>
+                        <button onclick="deleteChargeRecord(${rec.id})" class="p-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500 text-rose-400 hover:text-white transition" title="Sil">
+                            ✕
+                        </button>
+                    </div>
+                `;
+                listEl.appendChild(row);
+            });
+
+            if (appData.records.length === 0) {
+                listEl.innerHTML = '<div class="text-center py-8 text-slate-500 font-semibold">Henüz kayıtlı şarj işlemi bulunmuyor. Yukarıdaki formdan ilk kaydınızı ekleyebilirsiniz.</div>';
             }
 
-            state.shortcuts.push({
-                id: Date.now(),
-                name,
-                url,
-                emoji
-            });
-
-            localStorage.setItem('ev_shortcuts', JSON.stringify(state.shortcuts));
-            renderShortcuts();
-            closeModal('addShortcutModal');
-            e.target.reset();
-            showToast(`"${name}" kısayollara eklendi`);
+            document.getElementById('recordCountBadge').textContent = `${appData.records.length} Kayıt`;
+            document.getElementById('summaryTotalCost').textContent = `${totalCost.toFixed(2)} ₺`;
+            document.getElementById('summaryTotalKwh').textContent = `${totalKwh.toFixed(1)} kWh`;
+            document.getElementById('summaryAvgUnit').textContent = totalKwh > 0 ? `${(totalCost / totalKwh).toFixed(2)} ₺/kWh` : '0.00 ₺/kWh';
         }
 
-        function deleteShortcut(id) {
-            state.shortcuts = state.shortcuts.filter(s => s.id !== id);
-            localStorage.setItem('ev_shortcuts', JSON.stringify(state.shortcuts));
-            renderShortcuts();
-            showToast('Kısayol silindi');
+        // --- 7. SEKME 4: AYARLAR & VERİ YÖNETİMİ ---
+        function loadSettingsToUI() {
+            document.getElementById('setCapacity').value = appData.settings.capacity;
+            document.getElementById('setConsumption').value = appData.settings.consumption;
+            document.getElementById('setHomePrice').value = appData.settings.homePrice;
+            document.getElementById('setPublicPrice').value = appData.settings.publicPrice;
+            document.getElementById('headerVehicleLabel').textContent =
+                `${appData.settings.capacity} kWh EV • ${appData.settings.consumption} kWh/100km`;
         }
 
-        // --- 7. ŞARJ MALİYET & SÜRE HESAPLAYICI ---
-        function setCalcPower(kw) {
-            document.getElementById('calcPowerKw').value = kw;
-            document.querySelectorAll('.calc-pwr-btn').forEach(btn => {
-                btn.classList.remove('accent-bg', 'text-white');
-                btn.classList.add('bg-slate-200', 'dark:bg-slate-800');
-                if (btn.textContent.startsWith(kw + ' ')) {
-                    btn.classList.remove('bg-slate-200', 'dark:bg-slate-800');
-                    btn.classList.add('accent-bg', 'text-white');
-                }
-            });
-            calculateChargeSession();
-        }
-
-        function calculateChargeSession() {
-            const start = parseFloat(document.getElementById('calcStartPct').value) || 0;
-            const target = parseFloat(document.getElementById('calcTargetPct').value) || 80;
-            const cap = parseFloat(document.getElementById('calcCapacity').value) || 64;
-            const price = parseFloat(document.getElementById('calcPrice').value) || 0;
-            const power = parseFloat(document.getElementById('calcPowerKw').value) || 120;
-
-            const pctDiff = Math.max(0, target - start);
-            const energyKwh = cap * (pctDiff / 100);
-            const totalCost = energyKwh * price;
-            
-            // DC şarj eğrisi kaybı için %10 tolerans
-            const efficiencyFactor = power >= 50 ? 1.12 : 1.03;
-            const totalMins = Math.round((energyKwh / power) * 60 * efficiencyFactor);
-
-            document.getElementById('resEnergyKwh').textContent = `${energyKwh.toFixed(1)} kWh`;
-            document.getElementById('resTotalCost').textContent = `${totalCost.toFixed(2)} ₺`;
-            document.getElementById('resChargeTime').textContent = energyKwh > 0 ? `~${formatMinutes(totalMins)}` : '0 dk';
-        }
-
-        // --- 8. ARAÇ AYARLARI & HIZLI NOTLAR ---
-        function saveVehicleSettings(e) {
+        function saveAppSettings(e) {
             e.preventDefault();
-            state.carName = document.getElementById('settingCarName').value.trim() || 'Elektrikli Aracım';
-            state.batteryCapacity = parseFloat(document.getElementById('settingBatteryKwh').value) || 64;
-            state.baseConsumption = parseFloat(document.getElementById('settingAvgConsumption').value) || 15.8;
+            appData.settings.capacity = parseFloat(document.getElementById('setCapacity').value) || 44;
+            appData.settings.consumption = parseFloat(document.getElementById('setConsumption').value) || 15.8;
+            appData.settings.homePrice = parseFloat(document.getElementById('setHomePrice').value) || 2.60;
+            appData.settings.publicPrice = parseFloat(document.getElementById('setPublicPrice').value) || 9.90;
 
-            localStorage.setItem('ev_carName', state.carName);
-            localStorage.setItem('ev_batteryCapacity', state.batteryCapacity);
-            localStorage.setItem('ev_baseConsumption', state.baseConsumption);
-
-            document.getElementById('headerCarName').textContent = state.carName;
-            document.getElementById('calcCapacity').value = state.batteryCapacity;
-
-            updateBatteryDisplay();
-            updateTripUI();
-            calculateChargeSession();
-            closeModal('vehicleSettingsModal');
-            showToast('Araç profili güncellendi');
+            saveSettingsToStorage();
+            loadSettingsToUI();
+            setGlobalBattery(appData.settings.batteryPct, false);
+            updateChargePlanner();
+            showToast('Araç ve tarife ayarları kaydedildi');
         }
 
-        function saveQuickNote(val) {
-            state.quickNote = val;
-            localStorage.setItem('ev_quickNote', val);
+        function saveSettingsToStorage() {
+            localStorage.setItem('ev_tab_settings', JSON.stringify(appData.settings));
         }
 
-        function clearQuickNote() {
-            document.getElementById('quickVehicleNote').value = '';
-            saveQuickNote('');
-            showToast('Araç notu temizlendi');
+        function exportDataBackup() {
+            const dataStr = JSON.stringify(appData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ev-kokpit-yedek-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Yedek dosyası indirildi');
         }
 
-        // --- MODAL & TOAST YARDIMCILARI ---
-        function openModal(id) {
-            const modal = document.getElementById(id);
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+        function requestResetConfirmation() {
+            const textEl = document.getElementById('resetBtnText');
+            if (!resetConfirmPending) {
+                resetConfirmPending = true;
+                textEl.textContent = 'Emin misiniz? Onaylamak için tekrar dokunun';
+                setTimeout(() => {
+                    resetConfirmPending = false;
+                    textEl.textContent = 'Tüm Verileri Sıfırla';
+                }, 4000);
+            } else {
+                localStorage.removeItem('ev_tab_settings');
+                localStorage.removeItem('ev_tab_records');
+                appData = {
+                    settings: { ...DEFAULT_SETTINGS },
+                    records: []
+                };
+                loadSettingsToUI();
+                setGlobalBattery(appData.settings.batteryPct, false);
+                updateChargePlanner();
+                renderChargeHistory();
+                resetConfirmPending = false;
+                textEl.textContent = 'Tüm Verileri Sıfırla';
+                showToast('Tüm veriler fabrika ayarlarına sıfırlandı');
+            }
         }
 
-        function closeModal(id) {
-            const modal = document.getElementById(id);
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function showToast(msg) {
-            const toast = document.getElementById('toastNotification');
-            toast.textContent = msg;
+        // --- BİLDİRİM TOAST YARDIMCISI ---
+        function showToast(message) {
+            const toast = document.getElementById('toastMsg');
+            toast.textContent = message;
             toast.classList.remove('opacity-0');
             toast.classList.add('opacity-100');
             setTimeout(() => {
                 toast.classList.remove('opacity-100');
                 toast.classList.add('opacity-0');
-            }, 2500);
+            }, 2600);
         }
     </script>
 </body>
