@@ -297,6 +297,12 @@
       color: var(--accent);
     }
 
+    .btn-small.active-state {
+      border-color: var(--green);
+      color: var(--green);
+      background: rgba(16, 185, 129, 0.14);
+    }
+
     .arrival-row {
       display: flex;
       align-items: center;
@@ -525,6 +531,17 @@
       font-size: 1.2rem;
     }
 
+    /* Gerçek yatay ekran veya manuel yatay kokpit önizleme */
+    body.landscape-preview #tab-cockpit.active {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: start;
+    }
+
+    body.landscape-preview .shortcuts-grid {
+      margin-top: 0;
+    }
+
     @media (orientation: landscape) and (max-height: 520px) {
       .top-bar { padding: 5px 12px; }
       .content-area { padding: 7px 12px; }
@@ -626,6 +643,18 @@
             <div class="arrival-result" id="arrival-result">
               <span style="color:var(--text-muted);">Mesafe girerek varış yüzdesini gör</span>
               <strong id="arrival-pct" style="color:var(--accent);">--</strong>
+            </div>
+          </div>
+
+          <!-- Ekran Yönü Kilidi & Yatay Kokpit Önizleme -->
+          <div class="card">
+            <div class="card-title">Ekran Yönü & Yatay Önizleme</div>
+            <div class="trip-actions" style="margin-top:0;">
+              <button class="btn-small" id="orient-lock-btn" onclick="toggleOrientationLock()">Yön Kilitle</button>
+              <button class="btn-small" id="landscape-preview-btn" onclick="toggleLandscapePreview()">Yatay Önizleme</button>
+            </div>
+            <div style="margin-top:6px; font-size:0.72rem; color:var(--text-muted);" id="orient-status">
+              Yön durumu: Serbest • Önizleme: Kapalı
             </div>
           </div>
         </div>
@@ -792,6 +821,8 @@
     let wakeLockSentinel = null;
     let timerInterval = null;
     let remainingSeconds = 0;
+    let isOrientationLocked = false;
+    let isLandscapePreview = false;
 
     function showToast(msg) {
       const el = document.getElementById("toast-banner");
@@ -801,6 +832,54 @@
       showToast._t = setTimeout(() => {
         el.style.display = "none";
       }, 2800);
+    }
+
+    function updateOrientationStatusText() {
+      const el = document.getElementById("orient-status");
+      if (!el) return;
+      const lockText = isOrientationLocked ? "Kilitli" : "Serbest";
+      const prevText = isLandscapePreview ? "Açık" : "Kapalı";
+      el.textContent = `Yön durumu: ${lockText} • Önizleme: ${prevText}`;
+    }
+
+    async function toggleOrientationLock() {
+      const btn = document.getElementById("orient-lock-btn");
+      if (!isOrientationLocked) {
+        if (screen.orientation && typeof screen.orientation.lock === "function") {
+          try {
+            const targetOrient = window.innerWidth > window.innerHeight ? "landscape" : "portrait";
+            await screen.orientation.lock(targetOrient);
+            isOrientationLocked = true;
+            btn.classList.add("active-state");
+            btn.textContent = "Yön Kilitli ✓";
+            updateOrientationStatusText();
+            showToast("Ekran yönü kilitlendi");
+            return;
+          } catch (e) {}
+        }
+        showToast("Tarayıcı yön kilidine izin vermedi; Yatay Önizleme'yi kullanabilirsin");
+      } else {
+        try {
+          if (screen.orientation && typeof screen.orientation.unlock === "function") {
+            screen.orientation.unlock();
+          }
+        } catch (e) {}
+        isOrientationLocked = false;
+        btn.classList.remove("active-state");
+        btn.textContent = "Yön Kilitle";
+        updateOrientationStatusText();
+        showToast("Ekran yönü serbest bırakıldı");
+      }
+    }
+
+    function toggleLandscapePreview() {
+      isLandscapePreview = !isLandscapePreview;
+      document.body.classList.toggle("landscape-preview", isLandscapePreview);
+      const btn = document.getElementById("landscape-preview-btn");
+      btn.classList.toggle("active-state", isLandscapePreview);
+      btn.textContent = isLandscapePreview ? "Önizleme Açık ✓" : "Yatay Önizleme";
+      updateOrientationStatusText();
+      showToast(isLandscapePreview ? "Yatay kokpit önizlemesi açıldı" : "Yatay kokpit önizlemesi kapatıldı");
     }
 
     function getActiveConsumption() {
@@ -843,6 +922,7 @@
       updateTripDisplay();
       updateSoc(state.soc);
       renderLogs();
+      updateOrientationStatusText();
     }
 
     function persistState() {
