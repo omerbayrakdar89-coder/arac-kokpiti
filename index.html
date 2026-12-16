@@ -209,6 +209,31 @@
       height: 28px;
     }
 
+    .profile-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .profile-btn {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 7px 6px;
+      border-radius: 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .profile-btn.active {
+      border-color: var(--accent);
+      color: var(--text-main);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
     .trip-bar {
       display: flex;
       justify-content: space-between;
@@ -422,7 +447,7 @@
             <div class="metric-box">
               <span class="card-title">Tahmini Menzil</span>
               <div class="metric-value" id="range-val" style="color: var(--green);">220</div>
-              <span class="metric-unit">km kalan</span>
+              <span class="metric-unit">km kalan (<span id="active-cons-label">15.0</span> kWh)</span>
             </div>
           </div>
 
@@ -439,6 +464,13 @@
               <input type="range" id="soc-slider" min="0" max="100" step="0.1" value="75" oninput="updateSoc(this.value)" />
               <span style="font-size:0.75rem; color:var(--text-muted);">%100</span>
             </div>
+
+            <div class="profile-row">
+              <button class="profile-btn" id="prof-eco" onclick="setProfile('eco')">Sakin (13.5)</button>
+              <button class="profile-btn active" id="prof-normal" onclick="setProfile('normal')">Normal (15.0)</button>
+              <button class="profile-btn" id="prof-winter" onclick="setProfile('winter')">Kış / Hız (19.0)</button>
+            </div>
+
             <div class="trip-bar">
               <span>GPS Mesafe: <strong id="trip-km" style="color:var(--text-main);">0.00 km</strong></span>
               <button class="btn-small" onclick="resetTrip()">Mesafeyi Sıfırla</button>
@@ -485,3 +517,48 @@
         <div class="card">
           <div class="card-title">Tahmini Dolum Maliyeti</div>
           <div style="display:flex; justify-content:space-between; margin-top:6px; font-size:0.95rem;">
+            <span>%80 Dolum Tutarı:</span>
+            <strong id="cost-80" style="color:var(--green);">0 ₺</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:0.95rem;">
+            <span>%100 Dolum Tutarı:</span>
+            <strong id="cost-100" style="color:var(--amber);">0 ₺</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. SEKME: MALİYET & KAYIT -->
+      <section id="tab-logs" class="tab-pane">
+        <div class="card">
+          <div class="card-title">Yeni Şarj Kaydı Ekle</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Yüklenen (kWh)</label>
+              <input type="number" id="log-kwh" placeholder="Örn: 32.5" step="0.1" />
+            </div>
+            <div class="form-group">
+              <label>Tutar (₺)</label>
+              <input type="number" id="log-cost" placeholder="Örn: 280" step="1" />
+            </div>
+          </div>
+          <button class="btn-primary" onclick="addLog()">+ Kaydı Ekle</button>
+        </div>
+
+        <div class="card" style="flex:1; display:flex; flex-direction:column;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span class="card-title" style="margin:0;">Geçmiş Şarjlar</span>
+            <span id="total-summary" style="font-size:0.8rem; color:var(--accent); font-weight:600;">0 kWh • 0 ₺</span>
+          </div>
+          <div class="log-list" id="log-list"></div>
+        </div>
+      </section>
+
+      <!-- 4. SEKME: AYARLAR -->
+      <section id="tab-settings" class="tab-pane">
+        <div class="card">
+          <div class="card-title">Araç Parametreleri</div>
+          <div class="form-group">
+            <label>Net Batarya Kapasitesi (kWh)</label>
+            <input type="number" id="set-capacity" value="44" step="0.5" />
+          </div>
+          <div class="form-group">
